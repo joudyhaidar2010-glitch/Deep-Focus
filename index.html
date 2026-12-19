@@ -93,11 +93,12 @@ footer{text-align:center;color:#7185a4;font-size:11px;margin-top:23px;direction:
   <div class="sound-item" data-item="ocean"><button class="sound-toggle" data-sound="ocean" aria-pressed="false"><span class="emoji">🌊</span><span class="sound-name">أمواج البحر<small>تسجيل طبيعي لأمواج البحر</small></span></button><input class="volume" aria-label="مستوى صوت البحر" data-volume="ocean" type="range" min="0" max="100" value="45"></div>
   <div class="sound-item" data-item="fire"><button class="sound-toggle" data-sound="fire" aria-pressed="false"><span class="emoji">🔥</span><span class="sound-name">احتراق الحطب<small>تسجيل طبيعي لاحتراق الحطب</small></span></button><input class="volume" aria-label="مستوى صوت احتراق الحطب" data-volume="fire" type="range" min="0" max="100" value="40"></div>
   <div class="sound-item" data-item="forest"><button class="sound-toggle" data-sound="forest" aria-pressed="false"><span class="emoji">🌲</span><span class="sound-name">الغابة<small>نسيم وطيور بعيدة</small></span></button><input class="volume" aria-label="مستوى صوت الغابة" data-volume="forest" type="range" min="0" max="100" value="35"></div>
+  <div class="sound-item" data-item="foreststream"><button class="sound-toggle" data-sound="foreststream" aria-pressed="false"><span class="emoji">🐦</span><span class="sound-name">الغابة والجدول<small>تسجيل طبيعي للطيور والمياه الجارية</small></span></button><input class="volume" aria-label="مستوى صوت الغابة والجدول" data-volume="foreststream" type="range" min="0" max="100" value="38"></div>
   <div class="sound-item" data-item="storm"><button class="sound-toggle" data-sound="storm" aria-pressed="false"><span class="emoji">⛈️</span><span class="sound-name">العاصفة<small>رياح ورعد بعيد</small></span></button><input class="volume" aria-label="مستوى صوت العاصفة" data-volume="storm" type="range" min="0" max="100" value="40"></div>
   <div class="sound-item" data-item="white"><button class="sound-toggle" data-sound="white" aria-pressed="false"><span class="emoji">🤍</span><span class="sound-name">الضوضاء البيضاء<small>خلفية صوتية ثابتة</small></span></button><input class="volume" aria-label="مستوى الضوضاء البيضاء" data-volume="white" type="range" min="0" max="100" value="25"></div>
  </div>
  <div class="sound-actions"><button class="stop-all" id="stopAll">إيقاف جميع الأصوات</button></div>
- <div class="note" id="soundNote" aria-live="polite">المطر والبحر والحطب أصبحت تسجيلات صوتية طبيعية محفوظة داخل التطبيق، وتعمل دون إنترنت. أما الغابة والعاصفة والضوضاء البيضاء فما زالت مؤثرات مولّدة داخل المتصفح.</div>
+ <div class="note" id="soundNote" aria-live="polite">المطر والبحر والحطب والغابة والجدول تسجيلات صوتية طبيعية محفوظة داخل التطبيق، وتعمل دون إنترنت. أما الغابة الاصطناعية والعاصفة والضوضاء البيضاء فما زالت مؤثرات مولّدة داخل المتصفح.</div>
 </section>
 </div>
 <footer>DEEP FOCUS · FOCUS AT YOUR OWN PACE</footer>
@@ -205,7 +206,7 @@ footer{text-align:center;color:#7185a4;font-size:11px;margin-top:23px;direction:
   try{
    const ctx=await unlockAudio();
    const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
-   const recordings={rain:'./rain.ogg',ocean:'./ocean.ogg',fire:'./campfire.ogg'};
+   const recordings={rain:'./rain.ogg',ocean:'./ocean.ogg',fire:'./campfire.ogg',foreststream:'./foreststream.ogg'};
    let cleanup;
    if(recordings[key]){
     const audio=new Audio(recordings[key]);audio.loop=true;audio.preload='auto';
