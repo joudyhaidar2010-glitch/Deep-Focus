@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1426">
+<meta name="description" content="Deep Focus — مؤقت تركيز وأجواء صوتية هادئة وتقنية بومودورو.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Deep Focus</title>
+<style>
+:root{--bg:#091426;--panel:#14243e;--panel2:#102039;--text:#edf4ff;--muted:#a5b5ce;--accent:#8fc2ff;--line:#2b4263;--green:#8ce0c0;--glow:0 0 0 1px #8fc2ff88,0 0 24px #69aaff45}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#29466d 0,#0b172b 48%,#081222 100%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+main{width:min(1000px,94%);margin:auto;padding:clamp(18px,4vw,36px) 0 44px}
+header{text-align:center;margin-bottom:26px}.brand{font-size:12px;letter-spacing:4px;color:var(--accent);direction:ltr}.logo{font-size:clamp(36px,8vw,56px);font-weight:760;letter-spacing:1px;direction:ltr;margin:6px 0}.tag{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:linear-gradient(145deg,#192c49f5,#101f36f5);border:1px solid var(--line);border-radius:24px;padding:clamp(17px,3vw,25px);box-shadow:0 16px 42px #0003;min-width:0}
+h2{font-size:18px;margin:0 0 16px}
+.clock{font-size:clamp(58px,11vw,88px);font-variant-numeric:tabular-nums;direction:ltr;font-weight:650;letter-spacing:2px;margin:12px 0 4px;text-align:center}
+.status{color:var(--muted);font-size:13px;min-height:22px;text-align:center}
+.progress{height:7px;background:#293d5c;border-radius:99px;overflow:hidden;margin:19px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#6b9fe8,#b6dcff);transition:width .25s}
+.mode-tabs,.presets,.actions,.pomodoro-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mode-tabs{margin:8px 0 13px}
+button{border:1px solid var(--line);background:#1a2d4b;color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;min-height:44px;transition:background .18s,border-color .18s,transform .18s}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mode-tabs button,.preset{font-size:13px}
+.mode-tabs button.active,.preset.active{background:#294b75;border-color:var(--accent);color:#fff}
+.custom{display:flex;justify-content:center;align-items:center;gap:9px;color:var(--muted);font-size:13px;margin-top:14px;flex-wrap:wrap}
+.custom input{width:76px;background:#0e1a2d;border:1px solid var(--line);border-radius:10px;color:white;padding:9px;text-align:center}
+.actions{margin-top:19px}.primary{background:var(--accent);color:#091426;border:0;font-weight:750;min-width:140px}.secondary{background:transparent}
+.pomodoro-controls{margin-top:12px}.pomodoro-controls button{font-size:12px;padding:8px 11px;min-height:39px}
+.cycle{margin-top:14px;text-align:center;color:var(--muted);font-size:12px}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:8px}.dot{width:8px;height:8px;border-radius:50%;background:#405674}.dot.done{background:var(--green);box-shadow:0 0 10px #8ce0c077}
+.sound-intro{color:var(--muted);font-size:13px;line-height:1.7;margin:-7px 0 15px}
+.sounds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sound-item{background:#0f1f37;border:1px solid var(--line);border-radius:16px;padding:11px 12px;min-width:0;transition:background .2s,border-color .2s,box-shadow .2s}
+.sound-item.active{background:linear-gradient(145deg,#1d3b5c,#132d49);border-color:#91c7ff;box-shadow:var(--glow)}
+.sound-toggle{width:100%;display:flex;align-items:center;gap:9px;text-align:right;background:transparent;border:0;padding:2px;min-height:40px}
+.sound-toggle .emoji{font-size:22px;flex:0 0 auto}
+.sound-name{font-size:14px;display:block;min-width:0}
+.sound-name small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.sound-item.active .sound-name small{color:#bde1ff}
+.volume{width:100%;margin:10px 0 0;accent-color:var(--accent);cursor:pointer}
+.sound-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.stop-all{font-size:12px;padding:8px 12px;min-height:38px}
+.note{margin-top:15px;padding:11px 13px;border-radius:13px;background:#0c1a2e;color:var(--muted);font-size:11px;line-height:1.7}
+footer{text-align:center;color:#7185a4;font-size:11px;margin-top:23px;direction:ltr}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.card{border-radius:20px}.clock{font-size:clamp(64px,17vw,86px)}}
+@media(max-width:390px){.sounds{grid-template-columns:1fr}.mode-tabs button{flex:1}.actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">A LITTLE SPACE FOR YOURSELF</div>
+ <div class="logo">Deep Focus</div>
+ <div class="tag">مساحتك الهادئة للتركيز والإنجاز</div>
+</header>
+<div class="grid">
+<section class="card" aria-labelledby="timerTitle">
+ <h2 id="timerTitle">⏳ مؤقت التركيز</h2>
+ <div class="mode-tabs" aria-label="اختيار وضع المؤقت">
+  <button class="active" data-mode="focus">تركيز</button>
+  <button data-mode="short">استراحة قصيرة</button>
+  <button data-mode="long">استراحة طويلة</button>
+ </div>
+ <div class="clock" id="clock" aria-live="off">25:00</div>
+ <div class="status" id="status" aria-live="polite">جاهزة لبدء جلسة جديدة؟</div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="presets" id="focusPresets">
+  <button class="preset active" data-min="25">25 دقيقة</button>
+  <button class="preset" data-min="45">45 دقيقة</button>
+  <button class="preset" data-min="60">60 دقيقة</button>
+ </div>
+ <label class="custom" id="customWrap">مدة التركيز بالدقائق
+  <input id="customMinutes" type="number" min="1" max="240" value="25" inputmode="numeric">
+ </label>
+ <div class="actions">
+  <button class="primary" id="start">ابدئي التركيز</button>
+  <button class="secondary" id="reset">إعادة ضبط</button>
+ </div>
+ <div class="pomodoro-controls">
+  <button id="takeBreak">☕ خذي استراحة الآن</button>
+  <button id="backFocus">↩ العودة إلى التركيز</button>
+ </div>
+ <div class="cycle"><span id="cycleText">جلسات التركيز المكتملة: 0</span><div class="dots" id="cycleDots" aria-hidden="true"></div></div>
+</section>
+<section class="card" aria-labelledby="soundTitle">
+ <h2 id="soundTitle">🎧 أجواء التركيز</h2>
+ <p class="sound-intro">اضغطي على بطاقة الصوت لتشغيله أو إيقافه. يمكنك تشغيل عدة أصوات معاً والتحكم بمستوى كل صوت.</p>
+ <div class="sounds" id="sounds">
+  <div class="sound-item" data-item="rain"><button class="sound-toggle" data-sound="rain" aria-pressed="false"><span class="emoji">🌧️</span><span class="sound-name">المطر<small>مطر متواصل ورذاذ خفيف</small></span></button><input class="volume" aria-label="مستوى صوت المطر" data-volume="rain" type="range" min="0" max="100" value="45"></div>
+  <div class="sound-item" data-item="ocean"><button class="sound-toggle" data-sound="ocean" aria-pressed="false"><span class="emoji">🌊</span><span class="sound-name">أمواج البحر<small>موج هادئ ومتكرر</small></span></button><input class="volume" aria-label="مستوى صوت البحر" data-volume="ocean" type="range" min="0" max="100" value="45"></div>
+  <div class="sound-item" data-item="fire"><button class="sound-toggle" data-sound="fire" aria-pressed="false"><span class="emoji">🔥</span><span class="sound-name">احتراق الحطب<small>فرقعة ووهج نار متقطّع</small></span></button><input class="volume" aria-label="مستوى صوت احتراق الحطب" data-volume="fire" type="range" min="0" max="100" value="40"></div>
+  <div class="sound-item" data-item="forest"><button class="sound-toggle" data-sound="forest" aria-pressed="false"><span class="emoji">🌲</span><span class="sound-name">الغابة<small>نسيم وطيور بعيدة</small></span></button><input class="volume" aria-label="مستوى صوت الغابة" data-volume="forest" type="range" min="0" max="100" value="35"></div>
+  <div class="sound-item" data-item="storm"><button class="sound-toggle" data-sound="storm" aria-pressed="false"><span class="emoji">⛈️</span><span class="sound-name">العاصفة<small>رياح ورعد بعيد</small></span></button><input class="volume" aria-label="مستوى صوت العاصفة" data-volume="storm" type="range" min="0" max="100" value="40"></div>
+  <div class="sound-item" data-item="white"><button class="sound-toggle" data-sound="white" aria-pressed="false"><span class="emoji">🤍</span><span class="sound-name">الضوضاء البيضاء<small>خلفية صوتية ثابتة</small></span></button><input class="volume" aria-label="مستوى الضوضاء البيضاء" data-volume="white" type="range" min="0" max="100" value="25"></div>
+ </div>
+ <div class="sound-actions"><button class="stop-all" id="stopAll">إيقاف جميع الأصوات</button></div>
+ <div class="note" id="soundNote" aria-live="polite">الأصوات الحالية مولّدة داخل المتصفح وتعمل دون إنترنت. حسّنا طبقاتها واستجابة أزرارها، لكن صوت النار ما زال مؤثراً صوتياً اصطناعياً؛ للحصول على واقعية التسجيل الطبيعي سنضيف لاحقاً ملف تسجيل حقيقي مرخّص.</div>
+</section>
+</div>
+<footer>DEEP FOCUS · FOCUS AT YOUR OWN PACE</footer>
+</main>
+<script>
+(() => {
+ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+ const clock=$('#clock'),status=$('#status'),bar=$('#bar'),start=$('#start'),reset=$('#reset');
+ const custom=$('#customMinutes'),modeButtons=$$('[data-mode]'),presets=$$('.preset');
+ const durations={focus:25,short:5,long:15};
+ let mode='focus',duration=1500,remaining=1500,timer=null,running=false,deadline=0,completed=0;
+ const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ function render(){clock.textContent=fmt(remaining);bar.style.width=((duration-remaining)/duration*100)+'%';}
+ function stopTimer(){if(timer){clearInterval(timer);timer=null;}running=false;start.textContent=mode==='focus'?'ابدئي التركيز':'ابدئي الاستراحة';}
+ function updateCycle(){ $('#cycleText').textContent='جلسات التركيز المكتملة: '+completed;$('#cycleDots').innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<completed%4?'done':'')+'"></span>').join('');}
+ function setMode(next,announce=true){
+  stopTimer();mode=next;duration=durations[next]*60;remaining=duration;
+  modeButtons.forEach(b=>b.classList.toggle('active',b.dataset.mode===next));
+  $('#focusPresets').hidden=next!=='focus';$('#customWrap').hidden=next!=='focus';
+  start.textContent=next==='focus'?'ابدئي التركيز':'ابدئي الاستراحة';
+  status.textContent=next==='focus'?'وقت التركيز. خطوة صغيرة تكفي للبدء.':next==='short'?'استراحة قصيرة؛ ابتعدي قليلاً عن الدراسة.':'استراحة طويلة؛ خذي وقتك.';
+  render();if(announce){} 
+ }
+ function finishSession(){
+  stopTimer();
+  if(mode==='focus'){completed++;updateCycle();status.textContent='أحسنتِ! انتهت جلسة التركيز 🎉 حان وقت الاستراحة.';setMode(completed%4===0?'long':'short',false);}
+  else{status.textContent='انتهت الاستراحة. مستعدة لجلسة تركيز جديدة؟';setMode('focus',false);}
+  if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Deep Focus',{body:mode==='focus'?'انتهت جلسة التركيز!':'انتهت الاستراحة!'})}catch(e){}}
+ }
+ function tick(){remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));render();if(remaining<=0)finishSession();}
+ function startTimer(){if(running)return; if(remaining<=0)remaining=duration;running=true;deadline=Date.now()+remaining*1000;start.textContent='إيقاف مؤقت';status.textContent=mode==='focus'?'أنتِ في جلسة تركيز. خذي وقتك.':'استراحة مستحقة؛ استمتعي بها.';timer=setInterval(tick,250);}
+ start.addEventListener('click',()=>{if(running){remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));stopTimer();render();status.textContent='تم إيقاف المؤقت مؤقتاً';return;}startTimer();});
+ reset.addEventListener('click',()=>{stopTimer();remaining=duration;render();status.textContent='تمت إعادة ضبط المؤقت';});
+ modeButtons.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+ presets.forEach(b=>b.addEventListener('click',()=>{durations.focus=Number(b.dataset.min);custom.value=durations.focus;presets.forEach(x=>x.classList.toggle('active',x===b));if(mode==='focus')setMode('focus');}));
+ custom.addEventListener('change',()=>{const m=Math.max(1,Math.min(240,Math.floor(Number(custom.value)||25)));durations.focus=m;custom.value=m;presets.forEach(b=>b.classList.toggle('active',Number(b.dataset.min)===m));if(mode==='focus')setMode('focus');});
+ $('#takeBreak').addEventListener('click',()=>setMode('short'));
+ $('#backFocus').addEventListener('click',()=>setMode('focus'));
+ updateCycle();render();
+
+ // Web Audio engine: all sources are connected through a per-sound master gain.
+ let audioCtx=null;const active=new Map();
+ function getContext(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('هذا المتصفح لا يدعم Web Audio. جرّبي Chrome أو Safari بإصدار حديث.');if(!audioCtx)audioCtx=new AC();return audioCtx;}
+ async function unlockAudio(){const ctx=getContext();if(ctx.state!=='running')await ctx.resume();if(ctx.state!=='running')throw new Error('لم يسمح الجهاز بتشغيل الصوت. اضغطي مرة أخرى بعد التفاعل مع الصفحة.');return ctx;}
+ function noiseBuffer(ctx,seconds=3){const len=Math.floor(ctx.sampleRate*seconds),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;return buf;}
+ function noise(ctx,dest,opts={}){const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=noiseBuffer(ctx,opts.seconds||3);src.loop=true;filter.type=opts.type||'lowpass';filter.frequency.value=opts.freq||1000;filter.Q.value=opts.q||.6;gain.gain.value=opts.gain||.1;src.connect(filter);filter.connect(gain);gain.connect(dest);src.start();return {src,filter,gain,stop(){try{src.stop()}catch(e){}}};}
+ function modulate(ctx,param,min,max,period,collection){const osc=ctx.createOscillator(),amp=ctx.createGain();osc.frequency.value=1/period;amp.gain.value=(max-min)/2;param.value=(max+min)/2;osc.connect(amp);amp.connect(param);osc.start();collection.push(()=>{try{osc.stop()}catch(e){}});}
+ function buildSound(key,ctx,master){
+  const cleanups=[],nodes=[];
+  const later=(fn,ms)=>{const id=setTimeout(fn,ms);cleanups.push(()=>clearTimeout(id));return id;};
+  const loop=(fn,min,max)=>{let live=true;const run=()=>{if(!live)return;fn();later(run,min+Math.random()*(max-min));};run();cleanups.push(()=>{live=false;});};
+  if(key==='rain'){
+   nodes.push(noise(ctx,master,{gain:.17,freq:1250}),noise(ctx,master,{gain:.045,freq:5200,type:'highpass'}));
+   const pat=noise(ctx,master,{gain:.035,freq:7800,type:'highpass'});nodes.push(pat);
+  }
+  if(key==='ocean'){
+   const swell=noise(ctx,master,{gain:.2,freq:520});nodes.push(swell);modulate(ctx,swell.gain.gain,.025,.22,8,cleanups);
+   const foam=noise(ctx,master,{gain:.035,freq:3600,type:'highpass'});nodes.push(foam);modulate(ctx,foam.gain.gain,.008,.045,8,cleanups);
+  }
+  if(key==='white'){nodes.push(noise(ctx,master,{gain:.12,freq:15000,type:'lowpass'}));}
+  if(key==='fire'){
+   // Low warm bed + filtered crackle pops + occasional tiny snaps.
+   const bed=noise(ctx,master,{gain:.065,freq:420});nodes.push(bed);modulate(ctx,bed.gain.gain,.035,.075,2.8,cleanups);
+   const hiss=noise(ctx,master,{gain:.018,freq:2600,type:'highpass'});nodes.push(hiss);
+   loop(()=>{
+    const now=ctx.currentTime,buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.12),ctx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++){const env=Math.pow(1-i/data.length,2);data[i]=(Math.random()*2-1)*env;}
+    const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buffer;f.type='bandpass';f.frequency.value=700+Math.random()*2600;f.Q.value=.7+Math.random()*2;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.035+Math.random()*.07,now+.006);g.gain.exponentialRampToValueAtTime(.0001,now+.07+Math.random()*.12);src.connect(f);f.connect(g);g.connect(master);src.start(now);src.stop(now+.2);
+   },100,520);
+  }
+  if(key==='forest'){
+   const wind=noise(ctx,master,{gain:.075,freq:700});nodes.push(wind);modulate(ctx,wind.gain.gain,.025,.085,7,cleanups);
+   loop(()=>{const now=ctx.currentTime,osc=ctx.createOscillator(),g=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(1500+Math.random()*700,now);osc.frequency.exponentialRampToValueAtTime(2200+Math.random()*1200,now+.12);g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(.012,now+.035);g.gain.exponentialRampToValueAtTime(.0001,now+.22);osc.connect(g);g.connect(master);osc.start(now);osc.stop(now+.24);},2200,6000);
+  }
+  if(key==='storm'){
+   const wind=noise(ctx,master,{gain:.12,freq:330});nodes.push(wind);modulate(ctx,wind.gain.gain,.035,.14,7,cleanups);
+   loop(()=>{const now=ctx.currentTime,src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=noiseBuffer(ctx,2.5);f.type='lowpass';f.frequency.value=100;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(.11,now+.4);g.gain.exponentialRampToValueAtTime(.0001,now+2.3);src.connect(f);f.connect(g);g.connect(master);src.start(now);src.stop(now+2.4);},7000,15000);
+  }
+  return ()=>{cleanups.forEach(fn=>fn());nodes.forEach(n=>n.stop());};
+ }
+ function updateTile(key,on){const tile=$('[data-item="'+key+'"]'),btn=$('[data-sound="'+key+'"]');tile.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on));btn.querySelector('small').textContent=on?'يعمل الآن · اضغطي للإيقاف':tile.querySelector('.sound-name').childNodes[0].textContent.trim();}
+ function setVolume(key,value){const item=active.get(key);if(item&&audioCtx){item.master.gain.setTargetAtTime((value/100)*.55,audioCtx.currentTime,.06);}}
+ async function toggleSound(key,btn){
+  if(active.has(key)){const item=active.get(key);item.cleanup();try{item.master.gain.setTargetAtTime(0,audioCtx.currentTime,.025);setTimeout(()=>{try{item.master.disconnect()}catch(e){}},120);}catch(e){}active.delete(key);updateTile(key,false);return;}
+  try{const ctx=await unlockAudio();const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);const cleanup=buildSound(key,ctx,master);active.set(key,{master,cleanup});master.gain.setTargetAtTime((Number($('[data-volume="'+key+'"]').value)/100)*.55,ctx.currentTime,.08);updateTile(key,true);$('#soundNote').textContent='الصوت يعمل. اضغطي على البطاقة نفسها لإيقافه، أو استخدمي زر إيقاف جميع الأصوات.';}
+  catch(e){$('#soundNote').textContent='تعذر تشغيل الصوت: '+e.message;}
+ }
+ $$('.sound-toggle').forEach(btn=>btn.addEventListener('click',()=>toggleSound(btn.dataset.sound,btn)));
+ $$('[data-volume]').forEach(input=>input.addEventListener('input',()=>setVolume(input.dataset.volume,Number(input.value))));
+ $('#stopAll').addEventListener('click',()=>{for(const [key,item] of active){item.cleanup();try{item.master.gain.setTargetAtTime(0,audioCtx.currentTime,.025);setTimeout(()=>item.master.disconnect(),120)}catch(e){}updateTile(key,false);}active.clear();$('#soundNote').textContent='تم إيقاف جميع الأصوات.';});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&audioCtx&&audioCtx.state==='running'){/* Keep audio running when the browser allows background playback. */}});
+ // Register offline support when served from localhost or HTTPS.
+ if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
