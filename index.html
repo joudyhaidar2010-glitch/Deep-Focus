@@ -89,15 +89,15 @@ footer{text-align:center;color:#7185a4;font-size:11px;margin-top:23px;direction:
  <h2 id="soundTitle">🎧 أجواء التركيز</h2>
  <p class="sound-intro">اضغطي على بطاقة الصوت لتشغيله أو إيقافه. يمكنك تشغيل عدة أصوات معاً والتحكم بمستوى كل صوت.</p>
  <div class="sounds" id="sounds">
-  <div class="sound-item" data-item="rain"><button class="sound-toggle" data-sound="rain" aria-pressed="false"><span class="emoji">🌧️</span><span class="sound-name">المطر<small>مطر متواصل ورذاذ خفيف</small></span></button><input class="volume" aria-label="مستوى صوت المطر" data-volume="rain" type="range" min="0" max="100" value="45"></div>
-  <div class="sound-item" data-item="ocean"><button class="sound-toggle" data-sound="ocean" aria-pressed="false"><span class="emoji">🌊</span><span class="sound-name">أمواج البحر<small>موج هادئ ومتكرر</small></span></button><input class="volume" aria-label="مستوى صوت البحر" data-volume="ocean" type="range" min="0" max="100" value="45"></div>
-  <div class="sound-item" data-item="fire"><button class="sound-toggle" data-sound="fire" aria-pressed="false"><span class="emoji">🔥</span><span class="sound-name">احتراق الحطب<small>فرقعة ووهج نار متقطّع</small></span></button><input class="volume" aria-label="مستوى صوت احتراق الحطب" data-volume="fire" type="range" min="0" max="100" value="40"></div>
+  <div class="sound-item" data-item="rain"><button class="sound-toggle" data-sound="rain" aria-pressed="false"><span class="emoji">🌧️</span><span class="sound-name">المطر<small>تسجيل طبيعي للمطر</small></span></button><input class="volume" aria-label="مستوى صوت المطر" data-volume="rain" type="range" min="0" max="100" value="45"></div>
+  <div class="sound-item" data-item="ocean"><button class="sound-toggle" data-sound="ocean" aria-pressed="false"><span class="emoji">🌊</span><span class="sound-name">أمواج البحر<small>تسجيل طبيعي لأمواج البحر</small></span></button><input class="volume" aria-label="مستوى صوت البحر" data-volume="ocean" type="range" min="0" max="100" value="45"></div>
+  <div class="sound-item" data-item="fire"><button class="sound-toggle" data-sound="fire" aria-pressed="false"><span class="emoji">🔥</span><span class="sound-name">احتراق الحطب<small>تسجيل طبيعي لاحتراق الحطب</small></span></button><input class="volume" aria-label="مستوى صوت احتراق الحطب" data-volume="fire" type="range" min="0" max="100" value="40"></div>
   <div class="sound-item" data-item="forest"><button class="sound-toggle" data-sound="forest" aria-pressed="false"><span class="emoji">🌲</span><span class="sound-name">الغابة<small>نسيم وطيور بعيدة</small></span></button><input class="volume" aria-label="مستوى صوت الغابة" data-volume="forest" type="range" min="0" max="100" value="35"></div>
   <div class="sound-item" data-item="storm"><button class="sound-toggle" data-sound="storm" aria-pressed="false"><span class="emoji">⛈️</span><span class="sound-name">العاصفة<small>رياح ورعد بعيد</small></span></button><input class="volume" aria-label="مستوى صوت العاصفة" data-volume="storm" type="range" min="0" max="100" value="40"></div>
   <div class="sound-item" data-item="white"><button class="sound-toggle" data-sound="white" aria-pressed="false"><span class="emoji">🤍</span><span class="sound-name">الضوضاء البيضاء<small>خلفية صوتية ثابتة</small></span></button><input class="volume" aria-label="مستوى الضوضاء البيضاء" data-volume="white" type="range" min="0" max="100" value="25"></div>
  </div>
  <div class="sound-actions"><button class="stop-all" id="stopAll">إيقاف جميع الأصوات</button></div>
- <div class="note" id="soundNote" aria-live="polite">الأصوات الحالية مولّدة داخل المتصفح وتعمل دون إنترنت. حسّنا طبقاتها واستجابة أزرارها، لكن صوت النار ما زال مؤثراً صوتياً اصطناعياً؛ للحصول على واقعية التسجيل الطبيعي سنضيف لاحقاً ملف تسجيل حقيقي مرخّص.</div>
+ <div class="note" id="soundNote" aria-live="polite">المطر والبحر والحطب أصبحت تسجيلات صوتية طبيعية محفوظة داخل التطبيق، وتعمل دون إنترنت. أما الغابة والعاصفة والضوضاء البيضاء فما زالت مؤثرات مولّدة داخل المتصفح.</div>
 </section>
 </div>
 <footer>DEEP FOCUS · FOCUS AT YOUR OWN PACE</footer>
@@ -202,8 +202,29 @@ footer{text-align:center;color:#7185a4;font-size:11px;margin-top:23px;direction:
  function setVolume(key,value){const item=active.get(key);if(item&&audioCtx){item.master.gain.setTargetAtTime((value/100)*.55,audioCtx.currentTime,.06);}}
  async function toggleSound(key,btn){
   if(active.has(key)){const item=active.get(key);item.cleanup();try{item.master.gain.setTargetAtTime(0,audioCtx.currentTime,.025);setTimeout(()=>{try{item.master.disconnect()}catch(e){}},120);}catch(e){}active.delete(key);updateTile(key,false);return;}
-  try{const ctx=await unlockAudio();const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);const cleanup=buildSound(key,ctx,master);active.set(key,{master,cleanup});master.gain.setTargetAtTime((Number($('[data-volume="'+key+'"]').value)/100)*.55,ctx.currentTime,.08);updateTile(key,true);$('#soundNote').textContent='الصوت يعمل. اضغطي على البطاقة نفسها لإيقافه، أو استخدمي زر إيقاف جميع الأصوات.';}
-  catch(e){$('#soundNote').textContent='تعذر تشغيل الصوت: '+e.message;}
+  try{
+   const ctx=await unlockAudio();
+   const master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+   const recordings={rain:'./rain.ogg',ocean:'./ocean.ogg',fire:'./campfire.ogg'};
+   let cleanup;
+   if(recordings[key]){
+    const audio=new Audio(recordings[key]);audio.loop=true;audio.preload='auto';
+    const source=ctx.createMediaElementSource(audio);source.connect(master);
+    cleanup=()=>{audio.pause();audio.currentTime=0;try{source.disconnect();}catch(e){}};
+    active.set(key,{master,cleanup});
+    await audio.play();
+   }else{
+    cleanup=buildSound(key,ctx,master);
+    active.set(key,{master,cleanup});
+   }
+   master.gain.setTargetAtTime((Number($('[data-volume="'+key+'"]').value)/100)*.55,ctx.currentTime,.08);
+   updateTile(key,true);
+   $('#soundNote').textContent=recordings[key]?'يعمل الآن تسجيل طبيعي. يمكنك مزجه مع أصوات أخرى والتحكم بمستواه.':'الصوت يعمل. اضغطي على البطاقة نفسها لإيقافه، أو استخدمي زر إيقاف جميع الأصوات.';
+  }
+  catch(e){
+   const item=active.get(key);if(item){try{item.cleanup();item.master.disconnect();}catch(err){}active.delete(key);}
+   $('#soundNote').textContent='تعذر تشغيل الصوت: '+e.message;
+  }
  }
  $$('.sound-toggle').forEach(btn=>btn.addEventListener('click',()=>toggleSound(btn.dataset.sound,btn)));
  $$('[data-volume]').forEach(input=>input.addEventListener('input',()=>setVolume(input.dataset.volume,Number(input.value))));
