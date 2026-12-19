@@ -46,7 +46,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .volume{width:100%;margin:10px 0 0;accent-color:var(--accent);cursor:pointer}
 .sound-actions{display:flex;justify-content:flex-end;margin-top:12px}
 .stop-all{font-size:12px;padding:8px 12px;min-height:38px}
-.note{margin-top:15px;padding:11px 13px;border-radius:13px;background:#0c1a2e;color:var(--muted);font-size:11px;line-height:1.7}
+.reward{margin-top:14px;padding:13px 15px;border:1px solid #45658b;border-radius:16px;background:linear-gradient(135deg,#173657,#122640);text-align:center}.points{font-size:27px;font-weight:800;color:#ffe39b;direction:ltr}.reward small{display:block;color:#c5d7ed;margin-top:3px}.notify-row{display:flex;justify-content:center;margin-top:12px}.notify-row button{font-size:12px;min-height:38px}.confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}.paper{position:absolute;top:-24px;width:10px;height:17px;border-radius:2px;opacity:0;animation:paperFly var(--fall-time) ease-in forwards;transform:rotate(var(--turn))}@keyframes paperFly{0%{transform:translate3d(0,-20px,0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate3d(var(--drift),105vh,0) rotate(var(--spin));opacity:.9}}.note{margin-top:15px;padding:11px 13px;border-radius:13px;background:#0c1a2e;color:var(--muted);font-size:11px;line-height:1.7}
 footer{text-align:center;color:#7185a4;font-size:11px;margin-top:23px;direction:ltr}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.card{border-radius:20px}.clock{font-size:clamp(64px,17vw,86px)}}
 @media(max-width:390px){.sounds{grid-template-columns:1fr}.mode-tabs button{flex:1}.actions button{flex:1}}
@@ -63,20 +63,15 @@ footer{text-align:center;color:#7185a4;font-size:11px;margin-top:23px;direction:
 <div class="grid">
 <section class="card" aria-labelledby="timerTitle">
  <h2 id="timerTitle">⏳ مؤقت التركيز</h2>
- <div class="mode-tabs" aria-label="اختيار وضع المؤقت">
-  <button class="active" data-mode="focus">تركيز</button>
-  <button data-mode="short">استراحة قصيرة</button>
-  <button data-mode="long">استراحة طويلة</button>
- </div>
  <div class="clock" id="clock" aria-live="off">25:00</div>
- <div class="status" id="status" aria-live="polite">جاهزة لبدء جلسة جديدة؟</div>
+ <div class="status" id="status" aria-live="polite">اختاري مدة التركيز ثم اضغطي ابدئي.</div>
  <div class="progress"><div class="bar" id="bar"></div></div>
  <div class="presets" id="focusPresets">
   <button class="preset active" data-min="25">25 دقيقة</button>
   <button class="preset" data-min="45">45 دقيقة</button>
   <button class="preset" data-min="60">60 دقيقة</button>
  </div>
- <label class="custom" id="customWrap">مدة التركيز بالدقائق
+ <label class="custom" id="customWrap">مدة مخصصة بالدقائق
   <input id="customMinutes" type="number" min="1" max="240" value="25" inputmode="numeric">
  </label>
  <div class="actions">
@@ -84,10 +79,11 @@ footer{text-align:center;color:#7185a4;font-size:11px;margin-top:23px;direction:
   <button class="secondary" id="reset">إعادة ضبط</button>
  </div>
  <div class="pomodoro-controls">
-  <button id="takeBreak">☕ خذي استراحة الآن</button>
-  <button id="backFocus">↩ العودة إلى التركيز</button>
+  <button id="switchMode">☕ الانتقال إلى الاستراحة (5 دقائق)</button>
  </div>
- <div class="cycle"><span id="cycleText">جلسات التركيز المكتملة: 0</span><div class="dots" id="cycleDots" aria-hidden="true"></div></div>
+ <div class="reward" aria-live="polite"><div>رصيد إنجازك</div><div class="points"><span id="points">0</span> نقطة</div><small id="encouragement">كل جلسة تركيز تقرّبك من هدفك. ابدئي بخطوة صغيرة!</small></div>
+ <div class="notify-row"><button id="enableNotifications">🔔 تفعيل إشعار انتهاء الوقت</button></div>
+ <div class="cycle"><span id="cycleText">جلسات التركيز المكتملة: 0</span></div>
 </section>
 <section class="card" aria-labelledby="soundTitle">
  <h2 id="soundTitle">🎧 أجواء التركيز</h2>
@@ -110,38 +106,58 @@ footer{text-align:center;color:#7185a4;font-size:11px;margin-top:23px;direction:
 (() => {
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
  const clock=$('#clock'),status=$('#status'),bar=$('#bar'),start=$('#start'),reset=$('#reset');
- const custom=$('#customMinutes'),modeButtons=$$('[data-mode]'),presets=$$('.preset');
- const durations={focus:25,short:5,long:15};
- let mode='focus',duration=1500,remaining=1500,timer=null,running=false,deadline=0,completed=0;
+ const custom=$('#customMinutes'),presets=$$('.preset');
+ let mode='focus',duration=1500,remaining=1500,timer=null,running=false,deadline=0,completed=Number(localStorage.getItem('df-completed')||0),points=Number(localStorage.getItem('df-points')||0);
+ let swRegistration=null;
  const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
  function render(){clock.textContent=fmt(remaining);bar.style.width=((duration-remaining)/duration*100)+'%';}
  function stopTimer(){if(timer){clearInterval(timer);timer=null;}running=false;start.textContent=mode==='focus'?'ابدئي التركيز':'ابدئي الاستراحة';}
- function updateCycle(){ $('#cycleText').textContent='جلسات التركيز المكتملة: '+completed;$('#cycleDots').innerHTML=Array.from({length:4},(_,i)=>'<span class="dot '+(i<completed%4?'done':'')+'"></span>').join('');}
- function setMode(next,announce=true){
-  stopTimer();mode=next;duration=durations[next]*60;remaining=duration;
-  modeButtons.forEach(b=>b.classList.toggle('active',b.dataset.mode===next));
+ function updateRewards(){
+  $('#points').textContent=points;$('#cycleText').textContent='جلسات التركيز المكتملة: '+completed;
+  const msg=points>=100?'إنجاز رائع! ثابري، أنتِ تبنين عادة جميلة.':points>=50?'أداء ممتاز! استمري، تقدمك واضح.':points>=20?'أحسنتِ! كل جلسة تصنع فرقاً.':'كل جلسة تركيز تمنحك 10 نقاط. ابدئي بخطوة صغيرة!';
+  $('#encouragement').textContent=msg;
+ }
+ function setMode(next){stopTimer();mode=next;duration=(next==='focus'?Number(custom.value)||25:5)*60;remaining=duration;
   $('#focusPresets').hidden=next!=='focus';$('#customWrap').hidden=next!=='focus';
-  start.textContent=next==='focus'?'ابدئي التركيز':'ابدئي الاستراحة';
-  status.textContent=next==='focus'?'وقت التركيز. خطوة صغيرة تكفي للبدء.':next==='short'?'استراحة قصيرة؛ ابتعدي قليلاً عن الدراسة.':'استراحة طويلة؛ خذي وقتك.';
-  render();if(announce){} 
+  $('#switchMode').textContent=next==='focus'?'☕ الانتقال إلى الاستراحة (5 دقائق)':'📚 العودة إلى التركيز';
+  status.textContent=next==='focus'?'وقت التركيز. خطوة صغيرة تكفي للبدء.':'استراحة قصيرة؛ خذي وقتك ثم عودي بهدوء.';
+  render();
+ }
+ function celebrate(){
+  const layer=document.createElement('div');layer.className='confetti-layer';document.body.appendChild(layer);
+  const pieces=['#ffd166','#8fc2ff','#8ce0c0','#ff9eb5','#c7a7ff','#fff1a8'];
+  for(let i=0;i<72;i++){const piece=document.createElement('i');piece.className='paper';piece.style.left=(Math.random()*100)+'%';piece.style.background=pieces[i%pieces.length];piece.style.setProperty('--fall-time',(2.2+Math.random()*2.4)+'s');piece.style.setProperty('--drift',((Math.random()-.5)*220)+'px');piece.style.setProperty('--spin',(Math.random()*900-450)+'deg');piece.style.setProperty('--turn',(Math.random()*180)+'deg');piece.style.animationDelay=(Math.random()*.45)+'s';layer.appendChild(piece);}
+  setTimeout(()=>layer.remove(),5200);
+ }
+ async function sendNotice(title,body){
+  if(!('Notification'in window)||Notification.permission!=='granted')return;
+  try{if(swRegistration&&swRegistration.showNotification)await swRegistration.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg',tag:'deep-focus-timer'});else new Notification(title,{body,icon:'./icon.svg'});}catch(e){}
  }
  function finishSession(){
-  stopTimer();
-  if(mode==='focus'){completed++;updateCycle();status.textContent='أحسنتِ! انتهت جلسة التركيز 🎉 حان وقت الاستراحة.';setMode(completed%4===0?'long':'short',false);}
-  else{status.textContent='انتهت الاستراحة. مستعدة لجلسة تركيز جديدة؟';setMode('focus',false);}
-  if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Deep Focus',{body:mode==='focus'?'انتهت جلسة التركيز!':'انتهت الاستراحة!'})}catch(e){}}
+  const finishedMode=mode;stopTimer();
+  if(finishedMode==='focus'){
+   completed++;points+=10;localStorage.setItem('df-completed',String(completed));localStorage.setItem('df-points',String(points));updateRewards();celebrate();status.textContent='أحسنتِ! أكملتِ جلسة تركيز وربحتِ 10 نقاط. 🎉';
+   sendNotice('Deep Focus — أحسنتِ!','انتهت جلسة التركيز. ربحتِ 10 نقاط، خذي استراحة قصيرة.');
+   mode='break';duration=300;remaining=duration;$('#focusPresets').hidden=true;$('#customWrap').hidden=true;$('#switchMode').textContent='📚 العودة إلى التركيز';start.textContent='ابدئي الاستراحة';
+  }else{
+   status.textContent='انتهت الاستراحة. عودة هادئة للتركيز!';sendNotice('Deep Focus','انتهت الاستراحة. حان وقت جلسة تركيز جديدة.');
+   mode='focus';duration=(Number(custom.value)||25)*60;remaining=duration;$('#focusPresets').hidden=false;$('#customWrap').hidden=false;$('#switchMode').textContent='☕ الانتقال إلى الاستراحة (5 دقائق)';start.textContent='ابدئي التركيز';
+  }
+  render();
  }
  function tick(){remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));render();if(remaining<=0)finishSession();}
- function startTimer(){if(running)return; if(remaining<=0)remaining=duration;running=true;deadline=Date.now()+remaining*1000;start.textContent='إيقاف مؤقت';status.textContent=mode==='focus'?'أنتِ في جلسة تركيز. خذي وقتك.':'استراحة مستحقة؛ استمتعي بها.';timer=setInterval(tick,250);}
- start.addEventListener('click',()=>{if(running){remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));stopTimer();render();status.textContent='تم إيقاف المؤقت مؤقتاً';return;}startTimer();});
- reset.addEventListener('click',()=>{stopTimer();remaining=duration;render();status.textContent='تمت إعادة ضبط المؤقت';});
- modeButtons.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
- presets.forEach(b=>b.addEventListener('click',()=>{durations.focus=Number(b.dataset.min);custom.value=durations.focus;presets.forEach(x=>x.classList.toggle('active',x===b));if(mode==='focus')setMode('focus');}));
- custom.addEventListener('change',()=>{const m=Math.max(1,Math.min(240,Math.floor(Number(custom.value)||25)));durations.focus=m;custom.value=m;presets.forEach(b=>b.classList.toggle('active',Number(b.dataset.min)===m));if(mode==='focus')setMode('focus');});
- $('#takeBreak').addEventListener('click',()=>setMode('short'));
- $('#backFocus').addEventListener('click',()=>setMode('focus'));
- updateCycle();render();
-
+ function startTimer(){if(running)return;if(remaining<=0)remaining=duration;running=true;deadline=Date.now()+remaining*1000;start.textContent='إيقاف مؤقت';status.textContent=mode==='focus'?'أنتِ في جلسة تركيز. أنتِ قادرة!':'استراحة مستحقة؛ استمتعي بها.';timer=setInterval(tick,250);}
+ start.addEventListener('click',()=>{if(running){remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));stopTimer();render();status.textContent='أُوقف المؤقت مؤقتاً. يمكنك المتابعة متى شئتِ.';return;}startTimer();});
+ reset.addEventListener('click',()=>{stopTimer();remaining=duration;render();status.textContent='تمت إعادة ضبط المؤقت.';});
+ presets.forEach(b=>b.addEventListener('click',()=>{custom.value=b.dataset.min;presets.forEach(x=>x.classList.toggle('active',x===b));if(mode==='focus')setMode('focus');}));
+ custom.addEventListener('change',()=>{const m=Math.max(1,Math.min(240,Math.floor(Number(custom.value)||25)));custom.value=m;presets.forEach(b=>b.classList.toggle('active',Number(b.dataset.min)===m));if(mode==='focus')setMode('focus');});
+ $('#switchMode').addEventListener('click',()=>setMode(mode==='focus'?'break':'focus'));
+ $('#enableNotifications').addEventListener('click',async()=>{
+  if(!('Notification'in window)){status.textContent='هذا المتصفح لا يدعم إشعارات الويب.';return;}
+  try{const permission=await Notification.requestPermission();$('#enableNotifications').textContent=permission==='granted'?'✓ الإشعارات مفعّلة':'🔔 إعادة تفعيل الإشعارات';status.textContent=permission==='granted'?'ستصلك رسالة عند انتهاء المؤقت.':'لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح.';}catch(e){status.textContent='تعذر طلب إذن الإشعارات من هذا المتصفح.';}
+ });
+ if('Notification'in window&&Notification.permission==='granted')$('#enableNotifications').textContent='✓ الإشعارات مفعّلة';
+ updateRewards();render();
  // Web Audio engine: all sources are connected through a per-sound master gain.
  let audioCtx=null;const active=new Map();
  function getContext(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('هذا المتصفح لا يدعم Web Audio. جرّبي Chrome أو Safari بإصدار حديث.');if(!audioCtx)audioCtx=new AC();return audioCtx;}
@@ -194,7 +210,7 @@ footer{text-align:center;color:#7185a4;font-size:11px;margin-top:23px;direction:
  $('#stopAll').addEventListener('click',()=>{for(const [key,item] of active){item.cleanup();try{item.master.gain.setTargetAtTime(0,audioCtx.currentTime,.025);setTimeout(()=>item.master.disconnect(),120)}catch(e){}updateTile(key,false);}active.clear();$('#soundNote').textContent='تم إيقاف جميع الأصوات.';});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&audioCtx&&audioCtx.state==='running'){/* Keep audio running when the browser allows background playback. */}});
  // Register offline support when served from localhost or HTTPS.
- if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ if('serviceWorker'in navigator && (location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(reg=>{swRegistration=reg;}).catch(()=>{}));
 })();
 </script>
 </body>
